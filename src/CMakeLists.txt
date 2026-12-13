@@ -139,8 +139,9 @@ target_link_libraries(d2k_render PUBLIC d2k_ui d2k_sim SDL3::SDL3)
 
 add_library(d2k_video STATIC
     video/movie_player.cpp
-    video/enhanced_video.cpp)
-target_link_libraries(d2k_video PUBLIC d2k_formats d2k_render SDL3::SDL3)
+    video/enhanced_video.cpp
+    video/subtitle.cpp)
+target_link_libraries(d2k_video PUBLIC d2k_formats d2k_render d2k_i18n SDL3::SDL3)
 if(WIN32)
     # Upscaled movies (enhanced_movies option): Windows Media Foundation's
     # H.264 decoder, part of Windows.

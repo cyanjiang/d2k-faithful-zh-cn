@@ -7,9 +7,11 @@
 #include <vector>
 
 #include "formats/file_io.hpp"
+#include "i18n/i18n.hpp"
 #include "render/display.hpp"
 #include "formats/vqa.hpp"
 #include "video/enhanced_video.hpp"
+#include "video/subtitle.hpp"
 
 namespace d2k::video {
 
@@ -71,6 +73,21 @@ MovieResult play_movie(render::Display& display, const std::filesystem::path& pa
             enhanced.reset();
         }
         if (enhanced) SDL_Log("enhanced movie %dx%d", enhanced->width(), enhanced->height());
+    }
+
+    // Optional subtitles: <subtitles dir>/<VQA stem>.srt, drawn with the CKF
+    // font when a language pack is active. No file / no font = no change.
+    SubtitleTrack subtitles;
+    std::unique_ptr<SubtitleRenderer> subtitle_renderer;
+    const i18n::CjkFont* cjk = i18n::cjk_font();
+    if (cjk) {
+        auto srt = subtitles_dir() / path.stem();
+        srt.replace_extension(".srt");
+        subtitles = SubtitleTrack::load(srt);
+        if (!subtitles.empty()) {
+            subtitle_renderer = std::make_unique<SubtitleRenderer>(renderer, cjk);
+            SDL_Log("subtitles: %s (%zu cues)", srt.string().c_str(), subtitles.size());
+        }
     }
 
     SDL_AudioStream* audio = nullptr;
@@ -149,12 +166,19 @@ MovieResult play_movie(render::Display& display, const std::filesystem::path& pa
                 has_picture = true;
             }
         }
+        const std::string* cue = subtitle_renderer ? subtitles.text_at(seconds) : nullptr;
         if (has_picture) {
+            // Enhanced-picture mode presents its own texture at the letterbox
+            // rect; subtitles are only supported on the original VQA path.
             display.present_picture(picture);
         } else {
             display.begin_frame();
             SDL_FRect dst{0, kMovieY, float(h.width), float(h.height)};
             if (shown >= 0) SDL_RenderTexture(renderer, tex, nullptr, &dst);
+            if (cue) {
+                subtitle_renderer->draw(*cue, render::Display::kWidth, render::Display::kHeight,
+                                        render::Display::kWidth - 80);
+            }
             display.end_frame();
         }
 

@@ -22,6 +22,7 @@
 #include "platform/settings.hpp"
 #include "render/display.hpp"
 #include "video/movie_player.hpp"
+#include "video/subtitle.hpp"
 
 namespace {
 
@@ -146,6 +147,10 @@ int main(int argc, char* argv[]) {
         if (!settings_file.empty()) dirs.push_back(settings_file.parent_path());
         i18n::I18n::instance().init(dirs, settings.lang);
         SDL_Log("i18n: %s", i18n::I18n::instance().status().c_str());
+        // Movie subtitles live in <language pack>/subtitles/.
+        if (i18n::I18n::instance().enabled()) {
+            video::set_subtitles_dir(i18n::I18n::instance().pack_dir() / "subtitles");
+        }
     }
     if (aspect == "crt" || aspect == "square") {
         settings.aspect = aspect;

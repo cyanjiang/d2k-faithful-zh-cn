@@ -24,6 +24,8 @@ public:
 
     bool enabled() const { return enabled_; }
     const std::string& lang() const { return lang_; }
+    // Directory of the loaded i18n/<lang>/ pack (empty when disabled).
+    const std::filesystem::path& pack_dir() const { return pack_dir_; }
     const std::string& status() const { return status_; }
     const CjkFont* cjk() const { return enabled_ ? &cjk_ : nullptr; }
     const Translation& translation() const { return text_; }
@@ -31,6 +33,7 @@ public:
 private:
     bool enabled_ = false;
     std::string lang_;
+    std::filesystem::path pack_dir_;
     std::string status_;
     Translation text_;
     CjkFont cjk_;

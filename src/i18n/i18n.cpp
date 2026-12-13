@@ -13,6 +13,7 @@ I18n& I18n::instance() {
 void I18n::reset() {
     enabled_ = false;
     lang_.clear();
+    pack_dir_.clear();
     status_.clear();
     text_ = Translation();
     cjk_ = CjkFont();
@@ -84,6 +85,7 @@ bool I18n::init(const std::vector<std::filesystem::path>& dirs, const std::strin
         return false;
     }
     enabled_ = true;
+    pack_dir_ = pack;
     status_ = "i18n/" + lang + " [" + pack.string() + "]: " +
               std::to_string(text_.size()) + " strings, " +
               std::to_string(cjk_.size()) + " glyphs";

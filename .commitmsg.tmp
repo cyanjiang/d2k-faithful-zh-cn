@@ -1,0 +1,12 @@
+feat(i18n): add Chinese subtitles for all Dune 2000 movies
+
+- Render 36 external SRT tracks covering all voiced cutscenes: each
+  house's 9 mission briefings, finale and faction montage, plus the
+  three shared narration clips. Timed from the 1.06 English audio and
+  translated to Chinese; silent clips are intentionally left without.
+- SubtitleRenderer overlays captions using the same CKF bitmap font at
+  the audio sample clock, without modifying any original VQA file.
+- Fix CKF glyph baseline: anchor glyphs on the font baseline instead of
+  their ink top, so CJK punctuation no longer floats above the glyphs.
+  Font grows 1068 -> 1303 glyphs to cover all caption characters.
+- Update README / README.en / I18N docs and add a subtitle screenshot.

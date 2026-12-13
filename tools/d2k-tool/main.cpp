@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -38,6 +39,9 @@
 #include "ui/screen.hpp"
 #include "i18n/i18n.hpp"
 #include "i18n/utf8.hpp"
+#include "video/subtitle.hpp"
+
+#include <SDL3/SDL.h>
 
 namespace {
 
@@ -52,6 +56,7 @@ int usage() {
                "                    [--range FIRST:END] [--width PIXELS]\n"
                "  d2k-tool vqa-info <file.VQA>\n"
                "  d2k-tool vqa-frame <file.VQA> <frame> <out.png>\n"
+               "  d2k-tool movie-subtitle <file.VQA> <frame> <langdir> <out.png>\n"
                "  d2k-tool vqa-wav <file.VQA> <out.wav>\n"
                "  d2k-tool vqa-rgb <file.VQA> <out.rgb|->   (raw RGB24 frames)\n"
                "  d2k-tool aud-wav <file.AUD> <out.wav>\n"
@@ -242,6 +247,58 @@ int cmd_vqa_frame(const std::string& file, int wanted, const std::string& out) {
         rgba[i * 4 + 3] = 255;
     }
     tool::write_png_rgba(out, h.width, h.height, rgba);
+    std::printf("wrote %s\n", out.c_str());
+    return 0;
+}
+
+// Render one VQA frame with the real subtitle overlay (offline preview).
+// <langdir> is e.g. i18n/zh-cn (holds font.ckf and subtitles/NAME.srt).
+int cmd_movie_subtitle(const std::string& file, int wanted,
+                       const std::string& langdir, const std::string& out) {
+    formats::VqaDecoder vqa(formats::read_file(file));
+    while (vqa.frame_index() < wanted && vqa.next_frame()) {}
+    if (vqa.frame_index() != wanted) {
+        std::fprintf(stderr, "only %d frames\n", vqa.frame_index() + 1);
+        return 1;
+    }
+    const auto& h = vqa.header();
+    const double seconds = double(wanted) / h.frame_rate;
+
+    const std::filesystem::path dir(langdir);
+    auto track = d2k::video::SubtitleTrack::load(dir / "subtitles" /
+                                                 (std::filesystem::path(file).stem().string() + ".srt"));
+    if (track.empty()) {
+        std::fprintf(stderr, "no subtitle cues found in %s\n", dir.string().c_str());
+        return 1;
+    }
+    const std::string* cue = track.text_at(seconds);
+    std::fprintf(stderr, "t=%.2fs cue: %s\n", seconds, cue ? cue->c_str() : "(none)");
+
+    auto cjk = d2k::i18n::CjkFont::load(dir / "font.ckf");
+    SDL_Surface* surface = SDL_CreateSurface(h.width, h.height, SDL_PIXELFORMAT_ABGR8888);
+    if (!surface) { std::fprintf(stderr, "surface: %s\n", SDL_GetError()); return 1; }
+    SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(surface);
+    if (!renderer) { std::fprintf(stderr, "renderer: %s\n", SDL_GetError()); SDL_DestroySurface(surface); return 1; }
+
+    // Rasterise the frame into the software renderer via a texture.
+    SDL_Texture* tex = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB1555,
+                                         SDL_TEXTUREACCESS_STATIC, h.width, h.height);
+    auto frame = vqa.frame();
+    SDL_UpdateTexture(tex, nullptr, frame.data(), h.width * 2);
+    SDL_FRect dst{0, 0, float(h.width), float(h.height)};
+    SDL_RenderTexture(renderer, tex, nullptr, &dst);
+    SDL_DestroyTexture(tex);
+
+    if (cue) {
+        d2k::video::SubtitleRenderer subs(renderer, &cjk);
+        subs.draw(*cue, h.width, h.height, h.width - 80);
+    }
+
+    std::vector<uint8_t> rgba(size_t(h.width) * h.height * 4);
+    std::memcpy(rgba.data(), surface->pixels, rgba.size());
+    tool::write_png_rgba(out, h.width, h.height, rgba);
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroySurface(surface);
     std::printf("wrote %s\n", out.c_str());
     return 0;
 }
@@ -589,6 +646,7 @@ int main(int argc, char** argv) {
         if (cmd == "r8-sheet" && args.size() >= 3) return cmd_r8_sheet(args[1], args[2], args);
         if (cmd == "vqa-info") return cmd_vqa_info(args[1]);
         if (cmd == "vqa-frame" && args.size() >= 4) return cmd_vqa_frame(args[1], std::stoi(args[2]), args[3]);
+        if (cmd == "movie-subtitle" && args.size() >= 5) return cmd_movie_subtitle(args[1], std::stoi(args[2]), args[3], args[4]);
         if (cmd == "vqa-wav" && args.size() >= 3) return cmd_vqa_wav(args[1], args[2]);
     if (cmd == "vqa-rgb" && args.size() >= 3) return cmd_vqa_rgb(args[1], args[2]);
         if (cmd == "aud-wav" && args.size() >= 3) return cmd_aud_wav(args[1], args[2]);

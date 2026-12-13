@@ -203,6 +203,12 @@ def verify(tsv, ckf):
         for c in parts[1].replace("\\n", "").replace("\\\\", ""):
             if ord(c) > 127:
                 chars.add(ord(c))
+    srt_dir = Path(tsv).parent / "subtitles"
+    if srt_dir.is_dir():
+        for srt in srt_dir.glob("*.srt"):
+            for c in srt.read_text(encoding="utf-8-sig"):
+                if ord(c) > 127:
+                    chars.add(ord(c))
     have = read_ckf(ckf)
     missing = sorted(chars - have)
     if missing:
@@ -244,6 +250,12 @@ def main():
     import subprocess
     cmd = [sys.executable, str(HERE / "make_cjk_font.py"), "--strings", str(tsv),
            "--out", str(ckf)]
+    # Subtitle scripts use characters that may not appear in any UI string;
+    # include them so the font can actually render the movies.
+    srt_dir = tsv.parent / "subtitles"
+    srts = sorted(srt_dir.glob("*.srt")) if srt_dir.is_dir() else []
+    if srts:
+        cmd += ["--extra"] + [str(s) for s in srts]
     if args.font:
         cmd += ["--font", args.font]
     if args.weight:

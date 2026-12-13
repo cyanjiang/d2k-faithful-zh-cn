@@ -181,6 +181,12 @@ first-run setup wizard, the graphical display setup wizard and dynamically
 assembled lobby text. Long briefings and unit descriptions are translated too,
 with CJK-aware line wrapping.
 
+**In-game movies have Chinese subtitles too**: 36 external SRT files under
+`i18n/zh-cn/subtitles/` cover each house's nine mission briefings, finale and
+faction intro, plus the shared opening narration. They match by VQA filename,
+follow the audio clock and reuse the same bitmap font — no original video file
+is modified. Silent clips carry no subtitles.
+
 Regenerate from your own copy with
 `python tools/make_by_key.py` followed by
 `python tools/build_i18n.py --uib <your TEXT.UIB>`. Preview without launching:

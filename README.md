@@ -20,6 +20,7 @@ d2k-faithful 是用 C++20 / SDL3 从零重写的《沙丘 2000》（Dune 2000，
 |---|---|---|
 | ![主菜单](docs/screenshots/01-mainmenu-zh.png) | ![选择家族](docs/screenshots/02-house-selection-zh.png) | ![任务简报](docs/screenshots/03-briefing-zh.png) |
 | ![长篇简报](docs/screenshots/04-long-briefing-zh.png) | ![单位提示](docs/screenshots/05-tooltip-zh.png) | ![显示设置向导](docs/screenshots/06-display-setup-zh.png) |
+| ![过场字幕](docs/screenshots/07-subtitle-zh.png) | | |
 
 *以上截图由真实 1.06 游戏文件渲染。底层游戏美术归其权利人所有，图片仅展示本项目的汉化层。*
 
@@ -145,6 +146,10 @@ d2k-faithful 保留了游戏自身决定的一切：锁步模拟、指令延迟�
 随附的 `i18n/zh-cn/` 语言包由真实 1.06 的 `text.uib` 生成，含 **940 条译文**，覆盖所有可本地化的
 显示文本（仍为英文的是专有名词、内部任务标识和版本号）。它还覆盖首次安装向导、图形显示设置向导、
 联机大厅动态拼接文本、建造栏与工具栏提示。长篇简报和单位描述同样已翻译，并采用针对中文的换行处理。
+
+**过场动画也有中文字幕**：`i18n/zh-cn/subtitles/` 内有 36 段外置 SRT，覆盖三族各自的 9 段任务简报、
+结局与阵营介绍，以及共通开场旁白。字幕按 VQA 文件名匹配、跟随音频时钟，叠加时复用同一套点阵字库，
+**不修改任何原版视频**。无对白的失败片与几段纯画面短片不带字幕。
 
 你可以从自己的游戏副本重新生成：先运行 `python tools/make_by_key.py`，再运行
 `python tools/build_i18n.py --uib <你的 TEXT.UIB>`。不启动游戏也能预览：

@@ -61,11 +61,18 @@ def render(chars, font_path, size, cell, advance, baseline, offset, weight=None)
             font.set_variation_by_name(weight)
         except Exception:
             pass  # static font: ignore the requested weight
+    # Every glyph must share one baseline. Anchoring each glyph at its ink top
+    # ("lt") lifts CJK punctuation (，。？！：), whose ink lives at the bottom
+    # of the em box, up to the top of the cell - that is why punctuation used
+    # to float above the characters. "ls" anchors at the font baseline; place
+    # it so the descender still fits inside the cell.
+    _, descent = font.getmetrics()
+    baseline_y = cell - offset - descent + baseline
     out = []
     for ch in chars:
         img = Image.new("L", (cell, cell), 0)
         draw = ImageDraw.Draw(img)
-        draw.text((offset, offset), ch, font=font, fill=255, anchor="lt")
+        draw.text((offset, baseline_y), ch, font=font, fill=255, anchor="ls")
         alpha = img.tobytes()
         out.append((ord(ch), advance, alpha))
     return out
@@ -74,17 +81,27 @@ def render(chars, font_path, size, cell, advance, baseline, offset, weight=None)
 def main():
     ap = argparse.ArgumentParser(description="Generate a CKF font from translation tables")
     ap.add_argument("--strings", nargs="+", default=["i18n/zh-cn/strings.tsv"])
+    ap.add_argument("--extra", nargs="*", default=[],
+                    help="extra text files (e.g. subtitle .srt) whose non-ASCII chars are included")
     ap.add_argument("--font", default=None, help="TTF/TTC path (default: a Windows CJK font)")
     ap.add_argument("--out", default="i18n/zh-cn/font.ckf")
     ap.add_argument("--size", type=int, default=13, help="font size in px")
     ap.add_argument("--cell", type=int, default=16, help="bitmap cell width and height")
     ap.add_argument("--advance", type=int, default=14, help="pen advance for each glyph")
-    ap.add_argument("--baseline", type=int, default=0, help="extra y offset when drawing")
+    ap.add_argument("--baseline", type=int, default=0,
+                    help="extra y offset from the shared font baseline (0 = auto)")
     ap.add_argument("--offset", type=int, default=1, help="text inset inside the cell")
     ap.add_argument("--weight", default=None, help="named variation for variable fonts (e.g. Medium, Regular)")
     args = ap.parse_args()
 
-    chars = collect_chars(args.strings)
+    chars = set(collect_chars(args.strings))
+    for raw in args.extra:
+        p = Path(raw)
+        if p.is_file():
+            for ch in p.read_text(encoding="utf-8-sig"):
+                if ord(ch) > 127:
+                    chars.add(ch)
+    chars = sorted(chars, key=ord)
     if not chars:
         raise SystemExit("no non-ASCII characters found in the translation tables")
     font_path = args.font or default_font()
@@ -93,7 +110,10 @@ def main():
     glyphs = render(chars, font_path, args.size, args.cell, args.advance, args.baseline, args.offset, args.weight)
 
     buf = bytearray(MAGIC)
-    buf += struct.pack("<HHHH", args.cell, args.cell, args.baseline, 0)
+    # Glyphs are already baseline-aligned inside the cell, so the draw-time
+    # per-glyph y offset stays zero (both UI text and subtitles draw the cell
+    # verbatim). --baseline only nudges where the shared baseline sits.
+    buf += struct.pack("<HHHH", args.cell, args.cell, 0, 0)
     buf += struct.pack("<I", len(glyphs))
     for cp, advance, alpha in glyphs:
         buf += struct.pack("<IH", cp, advance)
