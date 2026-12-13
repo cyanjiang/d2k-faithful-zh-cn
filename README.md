@@ -20,7 +20,7 @@ d2k-faithful 是用 C++20 / SDL3 从零重写的《沙丘 2000》（Dune 2000，
 |---|---|---|
 | ![主菜单](docs/screenshots/01-mainmenu-zh.png) | ![选择家族](docs/screenshots/02-house-selection-zh.png) | ![任务简报](docs/screenshots/03-briefing-zh.png) |
 | ![长篇简报](docs/screenshots/04-long-briefing-zh.png) | ![单位提示](docs/screenshots/05-tooltip-zh.png) | ![设置中心](docs/screenshots/06-display-setup-zh.png) |
-| ![过场字幕](docs/screenshots/07-subtitle-zh.png) | | |
+| ![过场字幕](docs/screenshots/07-subtitle-zh.png) | ![Windows 设置程序](docs/screenshots/08-native-settings.png) | |
 
 *以上截图由真实 1.06 游戏文件渲染。底层游戏美术归其权利人所有，图片仅展示本项目的汉化层。*
 
