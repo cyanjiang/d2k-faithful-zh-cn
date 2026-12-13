@@ -132,22 +132,26 @@ The game then starts with the original intro.
 `settings.ini` holds the in-game options plus a few of ours. Delete the
 `gamedata` folder there to run the setup again.
 
-### Graphical settings centre (no command line needed)
+### Native Windows settings app (no command line needed)
 
-Double-click **`游戏设置.bat`** next to `d2k.exe` to open the graphical settings
-centre. Every option lives in one screen — **switches are checkboxes, numbers
-are sliders, choices are buttons** — so nothing needs the command line:
+Double-click **`游戏设置.exe`** (`d2k-settings.exe` in the source; bundled in the
+release) next to the game. It opens a real **native Windows window** — not an
+in-game screen, and with no command-line arguments. All switches are standard
+checkboxes, numbers are sliders, and resolution/language are drop-downs:
 
 - **Switches (checkboxes):** fullscreen, square pixels, mouse grab, enhanced
   movies, play full intro.
 - **Numbers (sliders):** game speed, scroll speed, music volume, SFX volume.
-- **Choices (buttons):** display resolution (all modes your monitor supports)
-  and language (简体中文 / English).
+- **Choices (drop-downs):** display resolution (common modes your monitor
+  supports) and language (简体中文 / English).
 
-Choices are previewed live (display options apply immediately, language switches
-in place); **Save & Start** saves and plays, **Save & Quit** only saves, **Cancel**
-discards. The same screen opens with `--display-setup`. During play, **F11**
-toggles fullscreen at any time. Everything is saved to `settings.ini`.
+Press **Save** to write `settings.ini`, or **Launch game** to save and start
+`d2k.exe`. The window shows the actual `settings.ini` path at the bottom. It is a
+self-contained Win32 program you can double-click, pin to the Start menu or send
+to the desktop. During play, **F11** toggles fullscreen.
+
+The older in-game centre remains available via `游戏设置.bat` (fallback launcher)
+or `--display-setup`. Everything is saved to `settings.ini`.
 
 ### Options
 
@@ -165,7 +169,7 @@ the easy way to set the display options.
 | `--data DIR` | | Use a ready 1.06 game folder instead of the game's own copy |
 | `--enhanced-movies 1` | `enhanced_movies=` | Show upscaled movie pictures you made yourself from your own movies (Windows; off by default; see [`docs/enhanced-movies.md`](docs/enhanced-movies.md)) |
 | `--lang zh-cn` | `lang=` | Optional localisation pack in `i18n/<lang>/` (off by default; see [`I18N.md`](I18N.md)) |
-| `--display-setup` | | Open the graphical settings centre (same as `游戏设置.bat`) |
+| `--display-setup` | | Open the in-game graphical settings centre (use the standalone `游戏设置.exe` instead) |
 
 These change only how the game is shown. Nothing alters the rules, and the
 visible map area is the original's.
