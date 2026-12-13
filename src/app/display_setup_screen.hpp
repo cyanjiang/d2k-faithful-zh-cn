@@ -1,8 +1,8 @@
 #pragma once
-// Graphical display setup wizard (our own screen, like SetupScreen). Lets the
-// player pick window/fullscreen, a resolution and the aspect ratio with the
-// mouse, so no command-line arguments are needed. Drawn with the CKF sidecar
-// font so the labels are localised when a language pack is active.
+// Graphical settings centre (our own screen, like SetupScreen). Every option
+// that used to need a command-line flag is now a mouse control: checkboxes for
+// on/off switches, sliders for numbers, buttons for choices. Drawn with the
+// CKF sidecar font so the labels are localised when a language pack is active.
 
 #include <SDL3/SDL.h>
 

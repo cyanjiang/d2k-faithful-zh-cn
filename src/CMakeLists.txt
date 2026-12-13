@@ -175,11 +175,13 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/i18n")
         VERBATIM)
 endif()
 
-# Double-click entry point for the graphical display setup wizard.
-if(EXISTS "${CMAKE_SOURCE_DIR}/显示设置.bat")
-    add_custom_command(TARGET d2k POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${CMAKE_SOURCE_DIR}/显示设置.bat" "$<TARGET_FILE_DIR:d2k>/显示设置.bat"
-        COMMENT "Copying display setup launcher next to d2k.exe"
-        VERBATIM)
-endif()
+# Double-click entry points for the graphical settings centre.
+foreach(launcher IN ITEMS "游戏设置.bat" "显示设置.bat")
+    if(EXISTS "${CMAKE_SOURCE_DIR}/${launcher}")
+        add_custom_command(TARGET d2k POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${CMAKE_SOURCE_DIR}/${launcher}" "$<TARGET_FILE_DIR:d2k>/${launcher}"
+            COMMENT "Copying settings launcher next to d2k.exe"
+            VERBATIM)
+    endif()
+endforeach()

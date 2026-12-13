@@ -20,6 +20,9 @@ public:
     // "en" / "" disables localisation. Missing files are not fatal: status()
     // explains what happened and the game stays in English.
     bool init(const std::vector<std::filesystem::path>& dirs, const std::string& lang);
+    // Re-load using the same search roots as the last init(). Used by the
+    // settings screen to switch language live without restarting the game.
+    bool set_language(const std::string& lang);
     void reset();
 
     bool enabled() const { return enabled_; }
@@ -31,6 +34,7 @@ public:
     const Translation& translation() const { return text_; }
 
 private:
+    std::vector<std::filesystem::path> dirs_; // search roots from the last init()
     bool enabled_ = false;
     std::string lang_;
     std::filesystem::path pack_dir_;

@@ -132,18 +132,22 @@ The game then starts with the original intro.
 `settings.ini` holds the in-game options plus a few of ours. Delete the
 `gamedata` folder there to run the setup again.
 
-### Display setup (no command line needed)
+### Graphical settings centre (no command line needed)
 
-Double-click **`显示设置.bat`** next to `d2k.exe` to open a graphical wizard where
-you pick display mode (windowed/fullscreen), a resolution and the aspect ratio
-with the mouse. Choices are previewed live; **Save & Start** saves and plays,
-**Save & Quit** only saves. The same screen opens with `--display-setup`.
-During play, **F11** toggles fullscreen at any time.
+Double-click **`游戏设置.bat`** next to `d2k.exe` to open the graphical settings
+centre. Every option lives in one screen — **switches are checkboxes, numbers
+are sliders, choices are buttons** — so nothing needs the command line:
 
-The wizard lists the resolutions your monitor actually supports (plus a
-"Desktop default" entry) and windowed mode also uses the chosen size. The
-640×400 picture is letterboxed, so any size works. Everything is saved to
-`settings.ini`; nothing on the command line is required.
+- **Switches (checkboxes):** fullscreen, square pixels, mouse grab, enhanced
+  movies, play full intro.
+- **Numbers (sliders):** game speed, scroll speed, music volume, SFX volume.
+- **Choices (buttons):** display resolution (all modes your monitor supports)
+  and language (简体中文 / English).
+
+Choices are previewed live (display options apply immediately, language switches
+in place); **Save & Start** saves and plays, **Save & Quit** only saves, **Cancel**
+discards. The same screen opens with `--display-setup`. During play, **F11**
+toggles fullscreen at any time. Everything is saved to `settings.ini`.
 
 ### Options
 
@@ -161,7 +165,7 @@ the easy way to set the display options.
 | `--data DIR` | | Use a ready 1.06 game folder instead of the game's own copy |
 | `--enhanced-movies 1` | `enhanced_movies=` | Show upscaled movie pictures you made yourself from your own movies (Windows; off by default; see [`docs/enhanced-movies.md`](docs/enhanced-movies.md)) |
 | `--lang zh-cn` | `lang=` | Optional localisation pack in `i18n/<lang>/` (off by default; see [`I18N.md`](I18N.md)) |
-| `--display-setup` | | Open the graphical display setup wizard (same as `显示设置.bat`) |
+| `--display-setup` | | Open the graphical settings centre (same as `游戏设置.bat`) |
 
 These change only how the game is shown. Nothing alters the rules, and the
 visible map area is the original's.
@@ -174,7 +178,7 @@ data files. Enable it with `--lang zh-cn` (or `lang=zh-cn` in `settings.ini`);
 without that, the game stays in English. The build copies `i18n/` next to the
 executable automatically.
 
-The bundled `i18n/zh-cn/` pack was generated from a real 1.06 `text.uib`: 940
+The bundled `i18n/zh-cn/` pack was generated from a real 1.06 `text.uib`: 954
 translations covering every localisable display string (the ones still in English
 are proper names, internal mission ids and version numbers). It also covers the
 first-run setup wizard, the graphical display setup wizard and dynamically

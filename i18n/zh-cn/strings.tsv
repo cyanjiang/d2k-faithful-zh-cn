@@ -1116,7 +1116,7 @@ Display mode	显示模式
 Windowed	窗口模式
 Fullscreen	全屏模式
 Resolution	分辨率
-Desktop default	桌面默认分辨率
+Desktop default	桌面默认
 CRT 4:3 (classic)	CRT 4:3（经典）
 Square pixels 16:10	方形像素 16:10
 Aspect ratio	画面比例
@@ -1125,3 +1125,19 @@ Press F11 in game to toggle fullscreen at any time.	游戏中随时按 F11 切�
 Settings are saved to settings.ini; no command line needed.	设置保存到 settings.ini，无需命令行。
 Save & Start	保存并开始
 Save & Quit	保存并退出
+
+# --- 设置中心（原显示向导扩展，自绘界面，不在 TEXT.UIB 中） ---
+DUNE 2000  -  SETTINGS	《沙丘 2000》 - 设置中心
+All options in one place. No command line needed.	所有选项集中于此，无需命令行。
+Display	显示
+Square pixels (16:10)	方形像素 (16:10)
+Mouse grab	鼠标锁定
+Enhanced movies	增强版过场动画
+Play full intro	播放完整开场动画
+Switches	开关
+Chinese	简体中文
+Numbers	数值
+Game speed	游戏速度
+Scroll speed	滚动速度
+Music volume	音乐音量
+SFX volume	音效音量

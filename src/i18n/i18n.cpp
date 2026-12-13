@@ -45,6 +45,7 @@ bool find_pack(std::filesystem::path start, const std::string& lang,
 
 bool I18n::init(const std::vector<std::filesystem::path>& dirs, const std::string& lang) {
     reset();
+    dirs_ = dirs;
     lang_ = lang;
     if (lang.empty() || lang == "en" || lang == "en-us") {
         status_ = "localisation disabled (English)";
@@ -90,6 +91,10 @@ bool I18n::init(const std::vector<std::filesystem::path>& dirs, const std::strin
               std::to_string(text_.size()) + " strings, " +
               std::to_string(cjk_.size()) + " glyphs";
     return true;
+}
+
+bool I18n::set_language(const std::string& lang) {
+    return init(dirs_, lang);
 }
 
 namespace {
